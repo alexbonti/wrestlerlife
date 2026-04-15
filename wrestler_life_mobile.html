@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0604">
+<title>Wrestler Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#0a0604;overflow:hidden;}
+body{display:flex;flex-direction:column;font-family:'Press Start 2P',monospace;}
+#app{display:flex;flex-direction:column;height:100%;max-width:600px;margin:0 auto;width:100%;background:#1a0e04;}
+.status-bar{background:#0a0604;border-bottom:3px solid #e8a020;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.s-title{font-size:9px;color:#e8a020;letter-spacing:1px;}
+.s-right{display:flex;gap:12px;}
+.s-pill{font-size:7px;color:#c8a060;}
+.s-pill b{color:#e8a020;font-weight:400;}
+.notif{display:inline-block;width:7px;height:7px;background:#c83030;border-radius:50%;margin-left:3px;animation:blink 1s infinite;vertical-align:middle;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.screens{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+.bottom-nav{background:#0a0604;border-top:3px solid #e8a020;display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);}
+.nb{flex:1;padding:10px 4px 8px;background:transparent;border:none;border-top:3px solid transparent;margin-top:-3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.nb.on{border-top-color:#e8a020;background:#0f0802;}
+.nb svg{width:20px;height:20px;display:block;}
+.nb span{font-family:'Press Start 2P',monospace;font-size:5px;color:#666;}
+.nb.on span{color:#e8a020;}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.px-hd{font-size:6px;color:#666;letter-spacing:1px;text-transform:uppercase;margin:14px 0 8px;}
+.badge{font-size:5px;padding:3px 6px;border-radius:2px;display:inline-block;}
+.bface{background:#1a3060;color:#80c0ff;}
+.bheel{background:#40101a;color:#ff8080;}
+.barch{background:#2a1a08;border:1px solid #e8a020;color:#c8a060;}
+.bpaper{background:#3a3020;color:#c8b080;}
+.divider{border:none;border-top:1px solid #2a1a08;margin:12px 0;}
+.back-btn{background:transparent;border:2px solid #3a2510;color:#e8a020;font-family:'Press Start 2P',monospace;font-size:6px;padding:8px 12px;border-radius:3px;cursor:pointer;display:inline-block;}
+.back-btn:active{background:#1a0e04;}
+.action-btn{width:100%;background:transparent;border:2px solid #3a2510;color:#c8a060;font-family:'Press Start 2P',monospace;font-size:6px;padding:14px 12px;border-radius:6px;cursor:pointer;text-align:left;display:block;margin-bottom:8px;}
+.action-btn:active{border-color:#e8a020;background:#1a0e04;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:#0a0604;}
+::-webkit-scrollbar-thumb{background:#3a2510;border-radius:2px;}
+
+/* ONBOARDING */
+#sc-onboard{background:#0a0604;}
+.ob-top{padding:22px 16px 12px;text-align:center;flex-shrink:0;}
+.ob-title{font-size:14px;color:#e8a020;margin-bottom:10px;}
+.ob-sub{font-size:6px;color:#888;line-height:2.4;}
+#fcList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 14px;}
+.fc{border:2px solid #3a2510;border-radius:8px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.fc:active{border-color:#e8a020;background:#140c02;}
+.fc.sel{border-color:#48b840;background:#0a1a08;}
+.fc-top{display:flex;gap:12px;margin-bottom:10px;align-items:center;}
+.fc-av{width:50px;height:50px;border-radius:6px;border:2px solid #3a2510;background:#1a0e04;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0;}
+.av-h{width:15px;height:15px;background:#e8b880;border:2px solid #a07840;border-radius:3px;}
+.av-b{width:19px;height:13px;border:2px solid #801010;border-radius:2px;}
+.fc-info{flex:1;min-width:0;}
+.fc-name{font-size:7px;color:#e8a020;margin-bottom:5px;line-height:1.6;}
+.fc-arch{font-size:5px;color:#888;margin-bottom:6px;}
+.fc-bdgs{display:flex;gap:4px;flex-wrap:wrap;}
+.fc-bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.mb-row{display:flex;flex-direction:column;gap:3px;}
+.mb-lbl{font-size:5px;color:#666;}
+.mb-bg{height:5px;background:#2a1a08;border-radius:2px;overflow:hidden;}
+.mb-fill{height:100%;border-radius:2px;}
+.fc-intro{background:#0a0604;border:1px solid #e8a020;border-radius:4px;padding:10px;margin-top:10px;font-size:6px;color:#c8a060;line-height:2.2;display:none;}
+.fc.sel .fc-intro{display:block;}
+.ob-footer{padding:14px;border-top:2px solid #2a1a08;flex-shrink:0;}
+.enter-btn{width:100%;background:#48b840;border:none;color:#0a0604;font-family:'Press Start 2P',monospace;font-size:9px;padding:16px;border-radius:6px;cursor:pointer;display:none;}
+.enter-btn.show{display:block;}
+.enter-btn:active{background:#5de04d;}
+
+/* GYM SCENE */
+.gym-scene{height:200px;position:relative;background:#2a1a08;overflow:hidden;flex-shrink:0;}
+.gw{position:absolute;top:0;left:0;right:0;height:130px;background:repeating-linear-gradient(90deg,#3a2510 0,#3a2510 56px,#2e1c08 56px,#2e1c08 112px);}
+.gs{position:absolute;top:0;left:0;right:0;height:7px;background:#e8a020;}
+.gf{position:absolute;bottom:0;left:0;right:0;height:68px;background:repeating-linear-gradient(90deg,#5a3a18 0,#5a3a18 36px,#4a2e12 36px,#4a2e12 72px);}
+.g-belt{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:44px;height:18px;background:#e8c030;border:3px solid #a08020;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.g-belt::before{content:'';width:14px;height:12px;background:#c83030;border:2px solid #801010;border-radius:50%;}
+.g-poster{position:absolute;top:12px;right:14%;width:28px;height:40px;background:#c83030;border:2px solid #801010;border-radius:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.g-poster div{width:18px;height:2px;background:#fff;}
+.g-door{position:absolute;bottom:66px;left:3%;width:26px;height:46px;background:#804020;border:3px solid #e8a020;border-radius:2px 2px 0 0;cursor:pointer;}
+.g-door::after{content:'';position:absolute;right:4px;top:50%;width:4px;height:4px;background:#e8c030;border-radius:50%;transform:translateY(-50%);}
+.g-ring{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);width:110px;height:58px;background:#c8b040;border:4px solid #806020;border-radius:4px;}
+.g-ring::before{content:'';position:absolute;inset:7px;border:2px solid rgba(255,255,255,.25);border-radius:2px;}
+.rp{position:absolute;width:8px;height:18px;background:#e8c030;border:2px solid #a08020;}
+.rp.tl{top:-14px;left:-3px;}.rp.tr{top:-14px;right:-3px;}
+.rp.bl{bottom:-14px;left:-3px;}.rp.br{bottom:-14px;right:-3px;}
+.g-bag{position:absolute;bottom:66px;left:12%;width:18px;height:42px;background:#c83030;border:2px solid #801010;border-radius:4px 4px 8px 8px;cursor:pointer;}
+.g-bag::before{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:3px;height:15px;background:#888;}
+.g-weights{position:absolute;bottom:66px;right:10%;width:56px;height:36px;background:#555;border:2px solid #333;border-radius:3px;cursor:pointer;}
+.g-weights::before{content:'';position:absolute;top:7px;left:4px;right:4px;height:5px;background:#888;border-radius:2px;}
+.g-weights::after{content:'';position:absolute;bottom:4px;left:8px;right:8px;height:10px;background:#333;border-radius:2px;}
+.sprite{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:bob 1.2s steps(1) infinite;}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-3px);}}
+.sprite.training{animation:jab .4s steps(1) infinite;}
+@keyframes jab{0%{transform:translateX(-50%) rotate(-5deg);}50%{transform:translateX(-50%) rotate(5deg);}}
+.sp-h{width:14px;height:14px;background:#e8b880;border:2px solid #a07840;border-radius:3px;position:relative;}
+.sp-h::after{content:'';position:absolute;top:3px;left:2px;width:3px;height:3px;background:#333;border-radius:50%;box-shadow:5px 0 0 #333;}
+.sp-b{width:18px;height:13px;border:2px solid #801010;border-radius:2px;margin:0 auto;}
+.sp-legs{display:flex;gap:3px;justify-content:center;margin-top:1px;}
+.sp-leg{width:7px;height:9px;background:#204080;border:2px solid #102040;border-radius:0 0 2px 2px;}
+.hint{position:absolute;font-size:5px;color:#e8a020;background:rgba(10,6,2,.85);padding:2px 4px;border:1px solid #e8a020;border-radius:2px;pointer-events:none;white-space:nowrap;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.stat-tile{background:#1a0e04;border:1px solid #3a2510;border-radius:6px;padding:12px;text-align:center;}
+.stat-tile .lbl{font-size:5px;color:#666;margin-bottom:6px;}
+.stat-tile .val{font-size:18px;color:#e8a020;}
+
+/* FIGHTER */
+.f-header{display:flex;gap:12px;padding:14px;border-bottom:1px solid #2a1a08;flex-shrink:0;background:#1a0e04;}
+.f-av{width:60px;height:60px;border-radius:8px;border:3px solid #e8a020;background:#1a0e04;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;}
+.fav-h{width:18px;height:18px;background:#e8b880;border:2px solid #a07840;border-radius:4px;}
+.fav-b{width:22px;height:15px;border:2px solid #801010;border-radius:2px;}
+.f-meta .f-name{font-size:8px;color:#e8a020;margin-bottom:7px;line-height:1.6;}
+.f-bdgs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;}
+.rec-row{display:flex;gap:10px;}
+.rec{font-size:9px;}
+.stat-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.sl{font-size:6px;color:#888;width:72px;flex-shrink:0;}
+.sb{flex:1;height:10px;background:#2a1a08;border:1px solid #3a2510;border-radius:2px;overflow:hidden;}
+.sf{height:100%;border-radius:2px;transition:width .3s;}
+.sv{font-size:6px;color:#e8a020;width:24px;text-align:right;}
+.morale-row{background:#1a0e04;border:1px solid #3a2510;border-radius:4px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.ml{font-size:6px;color:#888;}
+.hearts{display:flex;gap:4px;}
+.heart{width:12px;height:12px;background:#c83030;clip-path:polygon(50% 90%,0 35%,15% 0,50% 20%,85% 0,100% 35%);}
+.heart.e{background:#3a2510;}
+.moves-list{border:1px solid #2a1a08;border-radius:4px;overflow:hidden;}
+.move-item{padding:10px 12px;border-bottom:1px solid #2a1a08;font-size:6px;color:#c8a060;display:flex;align-items:center;gap:8px;}
+.move-item:last-child{border-bottom:none;}
+.move-dot{width:6px;height:6px;background:#e8a020;border-radius:1px;flex-shrink:0;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
+.chat-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:8px;background:#0a0604;}
+.msg{max-width:85%;}
+.msg.fighter{align-self:flex-start;}
+.msg.player{align-self:flex-end;}
+.msg-name{font-size:5px;color:#555;margin-bottom:3px;}
+.bubble{padding:9px 11px;border-radius:6px;font-size:6px;line-height:2.2;}
+.msg.fighter .bubble{background:#1a0e04;border:1px solid #e8a020;color:#c8a060;}
+.msg.player .bubble{background:#102040;border:1px solid #4080c8;color:#80c0ff;}
+.chat-bar{display:flex;gap:8px;padding:10px 12px;border-top:2px solid #3a2510;background:#0a0604;flex-shrink:0;}
+.chat-in{flex:1;background:#1a0e04;border:2px solid #3a2510;color:#c8a060;font-family:'Press Start 2P',monospace;font-size:7px;padding:12px;border-radius:4px;outline:none;min-width:0;}
+.chat-in:focus{border-color:#e8a020;}
+.chat-go{background:#e8a020;border:none;color:#0a0604;font-family:'Press Start 2P',monospace;font-size:8px;padding:12px 16px;border-radius:4px;cursor:pointer;flex-shrink:0;}
+.chat-go:active{background:#ffb830;}
+
+/* TRAINING */
+.train-card{border:2px solid #3a2510;border-radius:6px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.train-card:active{border-color:#e8a020;background:#1a0e04;}
+.train-card.going{border-color:#48b840;background:#0a1a08;}
+.tr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.tr-name{font-size:8px;color:#e8a020;}
+.tr-cost{font-size:6px;color:#c8a060;}
+.tr-cost b{color:#e8a020;font-weight:400;}
+.tr-desc{font-size:5px;color:#888;line-height:2.2;margin-bottom:8px;}
+.prog-wrap{display:none;}
+.train-card.going .prog-wrap{display:block;}
+.prog-lbl{font-size:6px;color:#48b840;margin-bottom:5px;}
+.prog-bg{height:12px;background:#1a0e04;border:1px solid #3a2510;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:#48b840;border-radius:3px;transition:width .08s linear;}
+
+/* SKILLS */
+.branch-hd{font-size:6px;color:#e8a020;padding:10px 0 8px;border-bottom:1px solid #3a2510;margin-bottom:10px;letter-spacing:1px;}
+.sk-card{border:2px solid #3a2510;border-radius:6px;padding:12px;margin-bottom:8px;display:flex;gap:10px;cursor:pointer;}
+.sk-card.unlocked{border-color:#48b840;background:#0a1a08;}
+.sk-card.avail{border-color:#e8a020;}
+.sk-card.avail:active{background:#1a0e04;}
+.sk-card.locked{opacity:.4;}
+.sk-ico{width:36px;height:36px;background:#1a0e04;border:1px solid #3a2510;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sk-name{font-size:6px;color:#e8a020;margin-bottom:5px;}
+.sk-desc{font-size:5px;color:#888;line-height:2.2;margin-bottom:4px;}
+.sk-cost{font-size:5px;color:#c8a060;}
+
+/* FIGHTS */
+.find-btn{width:100%;background:transparent;border:2px solid #e8a020;color:#e8a020;font-family:'Press Start 2P',monospace;font-size:7px;padding:14px;border-radius:6px;cursor:pointer;margin-bottom:14px;}
+.find-btn:active{background:#e8a020;color:#0a0604;}
+.fight-card{border:2px solid #3a2510;border-radius:6px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.fight-card:active{border-color:#c83030;background:#1a0804;}
+.fv{font-size:9px;color:#c83030;margin-bottom:8px;}
+.fm{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+.fr{font-size:7px;}
+.win-c{color:#48b840;}.loss-c{color:#c83030;}
+.log-box{background:#0a0604;border:1px solid #3a2510;border-radius:4px;padding:12px;}
+.log-txt{font-size:6px;color:#c8a060;line-height:2.6;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="status-bar">
+    <div class="s-title">WRESTLER LIFE</div>
+    <div class="s-right">
+      <div class="s-pill">W$ <b id="wd">450</b></div>
+      <div class="s-pill">GYM <b>L1</b></div>
+      <div class="s-pill" onclick="goTab('fights')" style="cursor:pointer;">FIGHTS<span class="notif"></span></div>
+    </div>
+  </div>
+
+  <div class="screens">
+
+    <!-- ONBOARDING -->
+    <div class="screen active" id="sc-onboard">
+      <div class="ob-top">
+        <div class="ob-title">WRESTLER LIFE</div>
+        <div class="ob-sub">Choose your fighter.<br>Build your legacy.</div>
+      </div>
+      <div id="fcList" class="scroll"></div>
+      <div class="ob-footer">
+        <button class="enter-btn" id="enterBtn" onclick="enterGym()">ENTER THE GYM</button>
+      </div>
+    </div>
+
+    <!-- GYM -->
+    <div class="screen" id="sc-gym">
+      <div class="gym-scene">
+        <div class="gw"></div><div class="gs"></div><div class="gf"></div>
+        <div class="g-belt"></div>
+        <div class="g-poster" onclick="goTab('skills')"><div></div><div></div><div></div></div>
+        <div class="hint" style="top:14px;right:calc(14% + 34px);">SKILLS</div>
+        <div class="g-door" onclick="goTab('fights')"></div>
+        <div class="hint" style="bottom:68px;left:calc(3% + 30px);">FIGHTS</div>
+        <div class="g-ring">
+          <div class="rp tl"></div><div class="rp tr"></div>
+          <div class="rp bl"></div><div class="rp br"></div>
+        </div>
+        <div class="g-bag" onclick="goTab('training')"></div>
+        <div class="hint" style="bottom:112px;left:calc(12% + 22px);">TRAIN</div>
+        <div class="g-weights" onclick="goTab('training')"></div>
+        <div class="sprite" id="spriteEl" onclick="goTab('fighter')">
+          <div class="sp-h"></div>
+          <div class="sp-b" id="spBody"></div>
+          <div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div>
+        </div>
+        <div class="hint" id="spriteHint" style="bottom:62px;left:50%;transform:translateX(-50%);">FIGHTER</div>
+      </div>
+      <div class="scroll" style="flex:1;padding:14px;">
+        <div class="px-hd" style="margin-top:0;">GYM STATUS</div>
+        <div class="stat-grid">
+          <div class="stat-tile"><div class="lbl">GYM LEVEL</div><div class="val">1</div></div>
+          <div class="stat-tile"><div class="lbl">W$ BALANCE</div><div class="val">450</div></div>
+        </div>
+        <div class="px-hd">QUICK ACTIONS</div>
+        <button class="action-btn" onclick="goTab('fighter')">► TALK TO YOUR FIGHTER</button>
+        <button class="action-btn" onclick="goTab('training')">► START TRAINING SESSION</button>
+        <button class="action-btn" onclick="goTab('fights')">► FIND AN OPPONENT</button>
+      </div>
+    </div>
+
+    <!-- FIGHTER -->
+    <div class="screen" id="sc-fighter">
+      <div id="fighter-body" style="display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;"></div>
+    </div>
+
+    <!-- TRAINING -->
+    <div class="screen" id="sc-training">
+      <div class="scroll" style="flex:1;padding:14px;" id="trainBody"></div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="screen" id="sc-skills">
+      <div class="scroll" style="flex:1;padding:14px;" id="skillBody"></div>
+    </div>
+
+    <!-- FIGHTS -->
+    <div class="screen" id="sc-fights">
+      <div id="fights-body" style="display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;"></div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav" id="botNav" style="display:none;">
+    <button class="nb on" id="nb-gym" onclick="goTab('gym')">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="1" y="9" width="18" height="10" rx="1" fill="#888"/><rect x="4" y="5" width="12" height="5" rx="1" fill="#888"/><rect x="8" y="2" width="4" height="4" rx="1" fill="#888"/></svg>
+      <span>GYM</span>
+    </button>
+    <button class="nb" id="nb-fighter" onclick="goTab('fighter')">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6" r="4" fill="#888"/><path d="M2 19c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke="#888" stroke-width="2" fill="none"/></svg>
+      <span>FIGHTER</span>
+    </button>
+    <button class="nb" id="nb-training" onclick="goTab('training')">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="1" y="8" width="4" height="5" rx="1" fill="#888"/><rect x="15" y="8" width="4" height="5" rx="1" fill="#888"/><rect x="5" y="7" width="10" height="7" rx="1" fill="#888"/><rect x="9" y="1" width="2" height="7" fill="#888"/><rect x="9" y="13" width="2" height="6" fill="#888"/></svg>
+      <span>TRAIN</span>
+    </button>
+    <button class="nb" id="nb-skills" onclick="goTab('skills')">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" fill="#888"/><circle cx="3" cy="4" r="2" fill="#888"/><circle cx="17" cy="4" r="2" fill="#888"/><circle cx="3" cy="16" r="2" fill="#888"/><circle cx="17" cy="16" r="2" fill="#888"/><line x1="5" y1="5.5" x2="8" y2="8.5" stroke="#888" stroke-width="1.5"/><line x1="15" y1="5.5" x2="12" y2="8.5" stroke="#888" stroke-width="1.5"/><line x1="5" y1="14.5" x2="8" y2="11.5" stroke="#888" stroke-width="1.5"/><line x1="15" y1="14.5" x2="12" y2="11.5" stroke="#888" stroke-width="1.5"/></svg>
+      <span>SKILLS</span>
+    </button>
+    <button class="nb" id="nb-fights" onclick="goTab('fights')">
+      <svg viewBox="0 0 20 20" fill="none"><polygon points="10,2 18,16 2,16" fill="none" stroke="#888" stroke-width="2"/><line x1="10" y1="8" x2="10" y2="12" stroke="#888" stroke-width="2"/><circle cx="10" cy="14" r="1" fill="#888"/></svg>
+      <span>FIGHTS</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const FIGHTERS=[
+  {name:"Rico 'The Flame'",arch:"The Showman",align:"face",col:"#c83030",str:55,agi:70,sta:60,tec:50,cha:90,morale:85,intro:"You came to the right place, baby! Rico is gonna light up every arena we walk into. Let's DO THIS!",moves:["Rope Showboat","Crowd Surf Elbow","The Flamekick"]},
+  {name:"Kurt 'The Machine'",arch:"The Technician",align:"heel",col:"#4080c8",str:75,agi:60,sta:80,tec:95,cha:30,morale:70,intro:"I've analysed your gym metrics. Suboptimal, but workable. I accept. Do not waste my time.",moves:["Ankle Lock","German Suplex","Counter Throw"]},
+  {name:"Destiny Vega",arch:"The Diva",align:"heel",col:"#9050c8",str:50,agi:80,sta:55,tec:65,cha:85,morale:60,intro:"Oh. You're the manager. I've had better offers. But fine. Don't expect paper league forever.",moves:["Drama Queen Slap","Crowd Silencer","The Spotlight Drop"]},
+  {name:"Big T. Rawlins",arch:"The Veteran",align:"face",col:"#48b840",str:90,agi:35,sta:85,tec:70,cha:60,morale:80,intro:"15 years in this game. You look green, but I can work with green. Just respect the craft.",moves:["Veteran Lariat","Old School DDT","The Payback Slam"]},
+  {name:"Loco Mendez",arch:"The Wild Card",align:"heel",col:"#e8a020",str:70,agi:75,sta:65,tec:45,cha:70,morale:50,intro:"Hahaha! New gym! Maybe I stay, maybe I go. Who knows?! Can you handle the LOCO LIFE?!",moves:["Random Haymaker","Chair Grab","Chaos Piledriver"]}
+];
+const TRAINING=[
+  {name:"Heavy Bag Work",stat:"str",lbl:"Strength",cost:50,gain:3,col:"#c83030"},
+  {name:"Agility Drills",stat:"agi",lbl:"Agility",cost:40,gain:3,col:"#48b840"},
+  {name:"Cardio Run",stat:"sta",lbl:"Stamina",cost:30,gain:2,col:"#4080c8"},
+  {name:"Mat Technique",stat:"tec",lbl:"Technique",cost:60,gain:4,col:"#9050c8"},
+  {name:"Crowd Work",stat:"cha",lbl:"Charisma",cost:45,gain:3,col:"#e8a020"},
+];
+const SKILLS=[
+  {name:"Power Strike I",branch:"power",unlocked:false,avail:true,cost:"W$80",desc:"+5 STR on use in fights.",ico:"💪"},
+  {name:"Rope Theatrics",branch:"showman",unlocked:true,avail:true,cost:"W$60",desc:"Crowd hype +20 when on ropes.",ico:"🎭"},
+  {name:"Counter Stance",branch:"technical",unlocked:false,avail:true,cost:"W$70",desc:"Enables counter-moves in fights.",ico:"🛡️"},
+  {name:"Iron Lungs",branch:"power",unlocked:false,avail:false,cost:"W$120",desc:"Stamina drain -20% in long fights.",ico:"🫁"},
+  {name:"Flame Driver",branch:"showman",unlocked:false,avail:false,cost:"W$250",desc:"Signature finisher. Max hype on hit.",ico:"🔥"},
+];
+const FIGHTS=[
+  {opp:"Spike Dread",league:"Paper",result:"WIN",date:"Apr 12",delta:120,log:"Round 1 — Rico hit the Rope Showboat, hype +35. Crowd erupted. Spike rattled, missed his grab.<br><br>Round 2 — Rico landed the Flamekick clean. Pin at 2:14.<br><br>W$ +120 earned."},
+  {opp:"Diego Fang",league:"Paper",result:"LOSS",date:"Apr 10",delta:-30,log:"Round 1 — Diego opened with a sharp lariat. Rico tried the Rope Showboat but crowd was cold.<br><br>Round 2 — Diego's German Suplex connected twice. Rico couldn't recover.<br><br>Hype 42 vs 68. Loss by crowd decision."},
+];
+
+let selIdx=null,fighter=null,chatHistory=[],trainingActive=false,trainTimer=null;
+const TABS=['gym','fighter','training','skills','fights'];
+
+function renderOnboarding(){
+  const list=document.getElementById('fcList');
+  FIGHTERS.forEach((f,i)=>{
+    const stats=[{l:'STR',v:f.str,c:'#c83030'},{l:'AGI',v:f.agi,c:'#48b840'},{l:'CHA',v:f.cha,c:'#e8a020'}];
+    const d=document.createElement('div');
+    d.className='fc';
+    d.innerHTML=`<div class="fc-top"><div class="fc-av" style="border-color:${f.col};"><div class="av-h"></div><div class="av-b" style="background:${f.col};border-color:${f.col};"></div></div><div class="fc-info"><div class="fc-name">${f.name}</div><div class="fc-arch">${f.arch}</div><div class="fc-bdgs"><span class="badge ${f.align==='face'?'bface':'bheel'}">${f.align.toUpperCase()}</span></div></div></div><div class="fc-bars">${stats.map(s=>`<div class="mb-row"><div class="mb-lbl">${s.l}</div><div class="mb-bg"><div class="mb-fill" style="width:${s.v}%;background:${s.c};"></div></div></div>`).join('')}</div><div class="fc-intro">"${f.intro}"</div>`;
+    d.onclick=()=>{selIdx=i;document.querySelectorAll('.fc').forEach((c,j)=>c.classList.toggle('sel',j===i));document.getElementById('enterBtn').classList.add('show');};
+    list.appendChild(d);
+  });
+}
+
+function enterGym(){
+  if(selIdx===null)return;
+  fighter=JSON.parse(JSON.stringify(FIGHTERS[selIdx]));
+  chatHistory=[{role:'fighter',text:fighter.intro}];
+  document.getElementById('sc-onboard').classList.remove('active');
+  document.getElementById('botNav').style.display='flex';
+  document.getElementById('spBody').style.background=fighter.col;
+  document.getElementById('spBody').style.borderColor=fighter.col;
+  document.getElementById('spriteHint').textContent=fighter.name.split(' ')[0].replace(/'/g,'').toUpperCase();
+  renderFighter();renderTraining();renderSkills();renderFights();
+  goTab('gym');
+}
+
+function goTab(t){
+  TABS.forEach(id=>{
+    document.getElementById('sc-'+id).classList.toggle('active',id===t);
+    const nb=document.getElementById('nb-'+id);
+    if(nb)nb.classList.toggle('on',id===t);
+  });
+  if(t==='fighter'){setTimeout(()=>{const cs=document.getElementById('chatScroll');if(cs)cs.scrollTop=cs.scrollHeight;},50);}
+}
+
+function renderFighter(){
+  const f=fighter;
+  const stats=[{l:'Strength',v:f.str,c:'#c83030'},{l:'Agility',v:f.agi,c:'#48b840'},{l:'Stamina',v:f.sta,c:'#4080c8'},{l:'Technique',v:f.tec,c:'#9050c8'},{l:'Charisma',v:f.cha,c:'#e8a020'}];
+  const morale=Math.round(f.morale/20);
+  const hearts=Array.from({length:5},(_,i)=>`<div class="heart${i<morale?'':' e'}"></div>`).join('');
+  const msgs=chatHistory.slice(-10).map(m=>`<div class="msg ${m.role==='fighter'?'fighter':'player'}"><div class="msg-name">${m.role==='fighter'?f.name:'MANAGER'}</div><div class="bubble">${m.text}</div></div>`).join('');
+  document.getElementById('fighter-body').innerHTML=`
+    <div class="f-header">
+      <div class="f-av" style="border-color:${f.col};"><div class="fav-h"></div><div class="fav-b" style="background:${f.col};border-color:${f.col};"></div></div>
+      <div class="f-meta"><div class="f-name">${f.name}</div><div class="f-bdgs"><span class="badge ${f.align==='face'?'bface':'bheel'}">${f.align.toUpperCase()}</span><span class="badge barch">${f.arch}</span><span class="badge bpaper">PAPER LG</span></div><div class="rec-row"><span class="rec win-c">1W</span><span class="rec loss-c" style="margin-left:8px;">1L</span><span class="rec" style="color:#e8a020;margin-left:8px;">0KO</span></div></div>
+    </div>
+    <div class="scroll" style="flex:1;padding:14px;border-bottom:2px solid #2a1a08;">
+      <div class="px-hd" style="margin-top:0;">MORALE</div>
+      <div class="morale-row"><div class="ml">MOOD</div><div class="hearts">${hearts}</div></div>
+      <div class="px-hd">STATS</div>
+      ${stats.map(s=>`<div class="stat-row"><div class="sl">${s.l}</div><div class="sb"><div class="sf" style="width:${s.v}%;background:${s.c};"></div></div><div class="sv">${s.v}</div></div>`).join('')}
+      <div class="px-hd">MOVES</div>
+      <div class="moves-list">${f.moves.map(m=>`<div class="move-item"><div class="move-dot"></div>${m}</div>`).join('')}</div>
+    </div>
+    <div style="padding:10px 14px 4px;flex-shrink:0;background:#0a0604;"><div class="px-hd" style="margin:0;">CHAT WITH ${f.name.split(' ')[0].replace(/'/g,'').toUpperCase()}</div></div>
+    <div class="chat-wrap">
+      <div class="chat-scroll" id="chatScroll">${msgs}</div>
+      <div class="chat-bar">
+        <input class="chat-in" id="chatIn" placeholder="Talk to your fighter..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="chat-go" onclick="sendChat()">GO</button>
+      </div>
+    </div>
+  `;
+  setTimeout(()=>{const cs=document.getElementById('chatScroll');if(cs)cs.scrollTop=cs.scrollHeight;},50);
+}
+
+function sendChat(){
+  const inp=document.getElementById('chatIn');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  chatHistory.push({role:'player',text:txt});
+  const cs=document.getElementById('chatScroll');
+  if(cs){cs.innerHTML+=`<div class="msg player"><div class="msg-name">MANAGER</div><div class="bubble">${txt}</div></div>`;cs.scrollTop=cs.scrollHeight;}
+  const r={face:["Let's GO! I've been waiting for someone to believe in me!","I trust you. Let's keep working hard!","The crowd loves us! Did you see that last fight?","Ready to train harder. Just say the word!"],heel:["Is that really the best you can offer?","My contract is up for review soon...","Don't patronise me. I know my worth.","Fine. But I want a main event slot next week."]};
+  const reply=r[fighter.align][Math.floor(Math.random()*4)];
+  setTimeout(()=>{
+    chatHistory.push({role:'fighter',text:reply});
+    const m=document.getElementById('chatScroll');
+    if(m){m.innerHTML+=`<div class="msg fighter"><div class="msg-name">${fighter.name}</div><div class="bubble">${reply}</div></div>`;m.scrollTop=m.scrollHeight;}
+  },700);
+}
+
+function renderTraining(){
+  document.getElementById('trainBody').innerHTML=`<div class="px-hd" style="margin-top:0;">CHOOSE TRAINING</div>${TRAINING.map((t,i)=>`<div class="train-card" id="tc${i}" onclick="startTrain(${i})"><div class="tr-top"><div class="tr-name">${t.name}</div><div class="tr-cost">W$<b>${t.cost}</b></div></div><div class="tr-desc">Increases ${t.lbl} by +${t.gain}</div><div class="prog-wrap"><div class="prog-lbl" id="pl${i}">Training in progress...</div><div class="prog-bg"><div class="prog-fill" id="pf${i}" style="width:0%;background:${t.col};"></div></div></div></div>`).join('')}`;
+}
+
+function startTrain(i){
+  if(trainingActive)return;
+  trainingActive=true;
+  const t=TRAINING[i];
+  document.getElementById('tc'+i).classList.add('going');
+  document.querySelectorAll('.train-card').forEach((c,j)=>{if(j!==i)c.style.opacity='.4';});
+  document.getElementById('spriteEl').classList.add('training');
+  let pct=0;
+  trainTimer=setInterval(()=>{
+    pct+=2;
+    const pf=document.getElementById('pf'+i);
+    if(pf)pf.style.width=pct+'%';
+    if(pct>=100){
+      clearInterval(trainTimer);trainingActive=false;
+      fighter[t.stat]=Math.min(99,fighter[t.stat]+t.gain);
+      document.getElementById('spriteEl').classList.remove('training');
+      const pl=document.getElementById('pl'+i);
+      if(pl){pl.textContent='+'+t.gain+' '+t.lbl+' gained!';pl.style.color='#48b840';}
+      setTimeout(()=>{renderTraining();renderFighter();},1600);
+    }
+  },80);
+}
+
+function renderSkills(){
+  const branches=['power','showman','technical'];
+  document.getElementById('skillBody').innerHTML=`<div class="px-hd" style="margin-top:0;">SKILL TREE</div>`+branches.map(b=>`<div class="branch-hd">${b.toUpperCase()} BRANCH</div>${SKILLS.filter(s=>s.branch===b).map(s=>`<div class="sk-card ${s.unlocked?'unlocked':s.avail?'avail':'locked'}" onclick="${s.avail&&!s.unlocked?'unlockSkill("'+s.name+'")':''}"><div class="sk-ico">${s.ico}</div><div><div class="sk-name">${s.name}${s.unlocked?' ✓':''}</div><div class="sk-desc">${s.desc}</div>${!s.unlocked?`<div class="sk-cost">${s.cost}</div>`:''}</div></div>`).join('')}<div class="divider"></div>`).join('');
+}
+
+function unlockSkill(name){
+  const s=SKILLS.find(x=>x.name===name);
+  if(s&&s.avail&&!s.unlocked){s.unlocked=true;renderSkills();}
+}
+
+function renderFights(){
+  document.getElementById('fights-body').innerHTML=`<div class="scroll" style="flex:1;padding:14px;"><div class="px-hd" style="margin-top:0;">MATCHMAKING</div><button class="find-btn">► FIND OPPONENT (COMING SOON)</button><div class="px-hd">FIGHT HISTORY</div>${FIGHTS.map((f,i)=>`<div class="fight-card" onclick="showFightLog(${i})"><div class="fv">vs. ${f.opp}</div><div class="fm"><span class="badge bpaper">${f.league} LEAGUE</span><span style="font-size:5px;color:#555;font-family:'Press Start 2P',monospace;">${f.date}</span></div><div class="fr ${f.result==='WIN'?'win-c':'loss-c'}">${f.result} · ${f.result==='WIN'?'+':''}${f.delta} W$</div></div>`).join('')}</div>`;
+}
+
+function showFightLog(i){
+  const f=FIGHTS[i];
+  document.getElementById('fights-body').innerHTML=`<div class="scroll" style="flex:1;padding:14px;"><button class="back-btn" onclick="renderFights()" style="margin-bottom:14px;">◀ BACK</button><div class="px-hd" style="margin-top:14px;">vs. ${f.opp} — ${f.date}</div><div class="fm" style="margin-bottom:12px;"><span class="badge bpaper">${f.league} LEAGUE</span><span class="fr ${f.result==='WIN'?'win-c':'loss-c'}">${f.result}</span></div><div class="log-box"><div class="log-txt">${f.log}</div></div><div style="margin-top:14px;font-family:'Press Start 2P',monospace;font-size:8px;" class="${f.result==='WIN'?'win-c':'loss-c'}">${f.result==='WIN'?'+':''}${f.delta} W$ ${f.result==='WIN'?'EARNED':'LOST'}</div></div>`;
+}
+
+renderOnboarding();
+</script>
+</body>
+</html>
